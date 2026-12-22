@@ -16,7 +16,7 @@ function sync() {
   download.hidden = !show || !template;
   if (show && template) {
     const link = template.cloneNode(true);
-    link.textContent = `Download the ${type} abstract template (Word)`;
+    link.textContent = `Open the ${type} abstract template`;
     download.replaceChildren(link, ". Save your abstract as a PDF to upload it.");
   }
   document.querySelector("#star").hidden = !poster;
