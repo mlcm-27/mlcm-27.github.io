@@ -1,0 +1,1 @@
+function e(e){return .808*Math.sqrt(e)+.36*e**6}export{e as t};

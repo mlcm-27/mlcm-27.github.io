@@ -1,0 +1,17 @@
+{
+  "name": "mlcm-27",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "sharp": "0.35.6"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

@@ -1,0 +1,93 @@
+---
+import Site from '../layouts/Site.astro'
+import Dateline from '../components/Dateline.astro'
+import { base, conference, contact, routes } from '../site'
+import '../styles/home.css'
+import pause from '../art/pause.svg?raw'
+import play from '../art/play.svg?raw'
+import models from '../art/models.svg?raw'
+import simulation from '../art/simulation.svg?raw'
+import experiment from '../art/experiment.svg?raw'
+import discovery from '../art/discovery.svg?raw'
+---
+<Site route="">
+  <script slot="head" define:vars={{base,paths:Object.keys(routes)}}>
+    function followLegacyLink() {
+      const route = location.hash.slice(1)
+      if (route && paths.includes(route)) location.replace(base + route + '/')
+    }
+    window.addEventListener('hashchange', followLegacyLink)
+    followLegacyLink()
+  </script>
+<section id="info"><div class="paper"><h1>MLCM-27</h1><p>{conference}</p><Dateline/><a class="action" href={base+'register/'}>Registration details <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15 15 3M4 3H15V14"/></svg></a></div><div class="artwork"><button class="still" id="poster" aria-label="Next artwork"><canvas width="720" height="720" aria-hidden="true"></canvas></button><button id="play" aria-label="Pause artwork"><Fragment set:html={pause}/><Fragment set:html={play}/></button></div></section><div class="sheet"><div class="meeting-summary"><section class="sec" aria-labelledby="h-topics">
+      <h2 id="h-topics">Topics</h2>
+      <div class="loop" id="loop">
+        <ol class="stages">
+          <li class="stage s-model">
+            <Fragment set:html={models}/>
+            <h3>Models</h3><p>Foundation, generative and multimodal models</p>
+          </li>
+          <li class="stage s-sim">
+            <Fragment set:html={simulation}/>
+            <h3>Simulations</h3><p>Large-scale atomistic and reactive simulations on GPUs and TPUs</p>
+          </li>
+          <li class="stage s-exp">
+            <Fragment set:html={experiment}/>
+            <h3>Experiments</h3><p>Characterization, synthesis and lab data, with ML in the loop</p>
+          </li>
+          <li class="stage s-dec">
+            <Fragment set:html={discovery}/>
+            <h3>Discovery loops</h3><p>Agents, autonomous labs, uncertainty and active learning</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-why">
+      <h2 id="h-why">About the meeting</h2>
+      <div class="pillars">
+        <div class="pillar"><h3>One session</h3><p>With no parallel sessions, you can attend every talk.</p></div>
+        <div class="pillar"><h3>{routes['live-hub']}</h3><p>Find code, papers and other resources shared during the meeting.</p></div>
+        <div class="pillar"><h3>Research community</h3><p>Meet researchers at every career stage across academia, national labs and industry. Share ideas and help shape the field.</p></div>
+        <div class="pillar"><h3>Historic Santa Fe</h3><p>Explore the adobe architecture, art and Southwestern cuisine of downtown Santa Fe.</p></div>
+      </div>
+    </section></div><div class="people">
+      <section class="sec" aria-labelledby="h-organizers">
+        <h2 id="h-organizers">Organizers</h2>
+        <ul>
+          <li>Michael Taylor <span>LANL</span></li>
+          <li>Ajay Khanna <span>LANL</span></li>
+          <li>Sabrina Jiayin Li <span>LANL</span></li>
+          <li>Maria Joaquina Beltran Leiva <span>LANL</span></li>
+          <li>Nikita Fedik <span>NVIDIA</span></li>
+        </ul>
+        <a href={'mailto:'+contact}>Contact the organizers</a>
+      </section>
+      <section class="sec" aria-labelledby="h-committee">
+        <h2 id="h-committee">Organizing Committee</h2>
+        <ul>
+          <li>Ben Nebgen <span>LANL T-1</span></li>
+          <li>Kipton Barros <span>LANL T-1</span></li>
+          <li>Ying Wai Li <span>LANL CAI-1</span></li>
+          <li>Ping Yang <span>LANL T-1</span></li>
+          <li>Enrique Batista <span>LANL T-CNLS</span></li>
+          <li>Nicholas Lubbers <span>LANL CAI-3</span></li>
+          <li>Danny Perez <span>LANL XCP-AI4ND</span></li>
+          <li>Sergei Tretiak <span>LANL T-1/CINT/CNLS</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="strip" aria-label="Hosts and partners">
+      <div class="grp"><span class="lbl">Hosted by</span>
+        <div class="logos">
+          <a class="logo" href="https://cnls.lanl.gov/External/" aria-label="Center for Nonlinear Studies" style={{'--m':'url('+base+'partners/cnls.png)',width:"98px"}}></a>
+          <a class="logo" href="https://www.lanl.gov/" aria-label="Los Alamos National Laboratory" style={{'--m':'url('+base+'partners/lanl.png)',width:"174px"}}></a>
+        </div>
+      </div>
+      <div class="grp"><span class="lbl">With organizational support from</span>
+        <div class="logos"><a class="logo" href="https://www.nvidia.com/" aria-label="NVIDIA" style={{'--m':'url('+base+'partners/nvidia.png)',width:"45px"}}></a></div>
+      </div>
+    </div></div>
+</Site>
+<script src="../scripts/print.js"></script>

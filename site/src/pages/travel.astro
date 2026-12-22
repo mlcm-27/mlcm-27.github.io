@@ -1,0 +1,29 @@
+---
+import Interior from '../layouts/Interior.astro'
+import car from '../art/car.svg?raw'
+import '../styles/travel.css'
+---
+<Interior route="travel">
+  <p slot="intro" class="lodging-notice">Check back for venue and lodging information.</p>
+
+  <section class="section airports">
+    <h2>Getting to Santa Fe</h2>
+    <div class="arrivals">
+      <article class="transport">
+        <h3><Fragment set:html={car}/>Ground transportation</h3>
+        <p class="summary">Book a shuttle or taxi in advance</p>
+        <p>You can also take a scheduled bus. Uber and Lyft serve both cities, but rides can be less reliable in the morning and evening, especially between Albuquerque and Santa Fe.</p>
+      </article>
+      <article>
+        <h3><b>SAF</b> Santa Fe Regional Airport</h3>
+        <p class="summary">About a 20-minute drive to the Plaza</p>
+        <p>Ask your hotel about airport pickup or <a href="https://flysantafe.com/airport/transportation/">book a ride ahead of time</a>.</p>
+      </article>
+      <article>
+        <h3><b>ABQ</b> Albuquerque International Sunport</h3>
+        <p class="summary">About an hour’s drive to the Plaza</p>
+        <p>Take a <a href="https://www.abqsunport.com/ground-transportation/">shuttle to Santa Fe</a> or catch a bus from the airport to the Rail Runner train.</p>
+      </article>
+    </div>
+  </section>
+</Interior>

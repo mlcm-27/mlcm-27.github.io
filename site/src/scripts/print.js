@@ -1,18 +1,4 @@
-let menu=document.getElementById('menu'),mast=menu.closest('header')
-function openNav(yes){menu.setAttribute('aria-expanded',yes);menu.firstChild.textContent=yes?'Close':'Menu';mast.classList.toggle('open',yes)}
-menu.onclick=()=>openNav(!mast.classList.contains('open'))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mast.classList.contains('open')){openNav(false);menu.focus()}})
-document.addEventListener('click',e=>{if(!mast.contains(e.target))openNav(false)})
-
-const navEl=mast.querySelector('nav')
-if(navEl&&navEl.compareDocumentPosition(menu)&Node.DOCUMENT_POSITION_FOLLOWING){
- const anchor=document.createComment('nav')
- navEl.before(anchor)
- const mobileNav=matchMedia('(max-width:900px)')
- function arrange(){if(mobileNav.matches)menu.after(navEl);else anchor.after(navEl);openNav(false)}
- mobileNav.addEventListener('change',arrange);arrange()
-}
-
+import { dotRadius } from './screen.js'
 const poster=document.getElementById('poster')
 if(poster){
  const canvas=poster.querySelector('canvas'),ctx=canvas.getContext('2d')
@@ -261,7 +247,7 @@ function robot(t){
 }
 const shapes=[molecule,model,flask,lattice,robot]
 const pool=Array.from({length:16200},()=>[0,0,0])
-const tones=Float32Array.from({length:257},(_,i)=>{const c=i/256;return .808*sqrt(c)+.36*c**6})
+const tones=Float32Array.from({length:257},(_,i)=>dotRadius(i/256))
 let count=0
 function render(index,t){
  depth.fill(-500);inkMap.fill(0)
@@ -279,7 +265,7 @@ function render(index,t){
 
  const play=document.getElementById('play')
  const motion=matchMedia('(prefers-reduced-motion:reduce)')
- let visible=false,paused=false,ink=getComputedStyle(poster).getPropertyValue('--print')
+ let visible=false,paused=false
  const canRun=()=>visible&&!paused&&!document.hidden&&!motion.matches
  // Split both shapes along the same axis so nearby dots travel together.
  function pair(a,b,pairs,axis=0){
@@ -301,7 +287,9 @@ function render(index,t){
  function prepare(){
   const size=canvas.width
   raster=ctx.createImageData(size,size)
-  const rgb=parseInt(ink.trim().slice(1),16)
+  // Resolve the theme through CSS before reading its sRGB channels.
+  ctx.fillStyle=getComputedStyle(poster).color
+  const rgb=parseInt(ctx.fillStyle.slice(1),16)
   const pixels=raster.data
   for(let i=0;i<pixels.length;i+=4){pixels[i]=rgb>>16;pixels[i+1]=(rgb>>8)&255;pixels[i+2]=rgb&255}
   stamps=[]
@@ -367,7 +355,8 @@ function render(index,t){
   const n=max(from.length,to.length)
   travel=[]
   pair(expand(from,n),expand(to,n),travel)
-  current=Array.from({length:n},()=>[0,0,0])
+  // Keep the first frame visible if paused or interrupted before the next tick.
+  current=travel.map(([start])=>start.slice())
  }
  function tick(now){
   frame=requestAnimationFrame(tick)
@@ -432,7 +421,7 @@ function render(index,t){
  window.addEventListener('pagehide',()=>{visible=false;sync()})
  window.addEventListener('pageshow',()=>{visible=poster.getBoundingClientRect().bottom>0&&poster.getBoundingClientRect().top<innerHeight;sync()})
  motion.addEventListener('change',sync)
- document.addEventListener('mlcm-theme',()=>{raster=null;ink=getComputedStyle(poster).getPropertyValue('--print'); paintMotion(current)})
+ document.addEventListener('mlcm-theme',()=>{raster=null;paintMotion(current)})
  resize();sync()
 
 }

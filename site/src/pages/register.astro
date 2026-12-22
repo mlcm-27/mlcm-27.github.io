@@ -1,0 +1,8 @@
+---
+import Interior from '../layouts/Interior.astro'
+import { contact } from '../site'
+---
+<Interior route="register">
+  <Fragment slot="intro"><p>Registration is not yet open. Fees and deadlines will be posted here.</p>
+    <p>Questions? Contact the organizers at <a href={'mailto:'+contact}>{contact}</a>.</p></Fragment>
+</Interior>

@@ -1,0 +1,19 @@
+---
+import Print from '../components/Print.astro'
+import Site from './Site.astro'
+import Dateline from '../components/Dateline.astro'
+import { contact, routes, type Route } from '../site'
+import '../styles/interior.css'
+interface Props { route: Exclude<Route, ''> }
+const { route } = Astro.props
+---
+<Site route={route}>
+  <header class="page-intro">
+    <h1>{routes[route]}</h1>
+    <Dateline/>
+    <div class="description"><slot name="intro"/></div>
+    <Print route={route}/>
+  </header>
+  <slot/>
+  {route !== 'register' && <footer><a href={'mailto:'+contact}>Contact the organizers</a></footer>}
+</Site>

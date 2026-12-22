@@ -1,0 +1,52 @@
+---
+import { base, routes, dates, conference, type Route } from '../site'
+import Navigation from '../components/Navigation.astro'
+import displayFont from '../fonts/NimbusSansNarrow-Bold.woff2?url'
+import regularFont from '../fonts/Lato-Regular.woff2?url'
+import boldFont from '../fonts/Lato-Bold.woff2?url'
+import '../styles/site.css'
+interface Props { route: Route | null }
+const { route } = Astro.props
+const title = route === null ? 'Page not found — MLCM-27' : route ? routes[route] + ' — MLCM-27' : 'MLCM-27 — ' + conference
+const description = conference + ', ' + dates + ' in Santa Fe, New Mexico.'
+const canonical = route === null ? null : new URL(route ? route + '/' : '', Astro.site)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- Opt in before the browser waits for external stylesheets. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; types: navigate; }
+      }
+    </style>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('mlcm-edition-theme')
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    {canonical && <link rel="canonical" href={canonical}/>}
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:type" content="website"/>
+    {canonical && <meta property="og:url" content={canonical}/>}
+    <meta property="og:image" content="https://mlcm.science/og.png"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    {(!canonical || base !== '/') && <meta name="robots" content="noindex"/>}
+    <link rel="icon" href={base+'favicon.svg'}/>
+    {[displayFont, boldFont, regularFont].map(url => (
+      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={url}/>
+    ))}
+    <slot name="head"/>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Navigation route={route}/>
+    <main tabindex="-1" id="content" class="wrap"><slot/></main>
+  </body>
+</html>
