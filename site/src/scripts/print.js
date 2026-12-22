@@ -1,3 +1,4 @@
+import { liquidLevel } from './liquid.js'
 import { dotRadius } from './screen.js'
 const poster=document.getElementById('poster')
 if(poster){
@@ -142,15 +143,16 @@ function flask(t){
   }
   prev=row
  }
- const level=104+lift
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+ const level=ty+zoom*liquidLevel(rx*rz)
+ const top=Math.ceil(level)
+ let bottom=top
+ for(let y=top;y<N;y++)for(let x=0;x<N;x++){
   const i=y*N+x
   if(depth[i]===-500)continue
-  const h=y-level+sin(x*.09+t*3)*1.35+.035*(x-90)*sin(2*t)
-  if(h>0){
-   inkMap[i]=h<2?.23:h<6?.69:.99
-   if((inkMap[i-5]===0||inkMap[i+5]===0)&&h>6)inkMap[i]=.25
-  }
+  bottom=y
+  const h=y-level
+  const rim=x<4 || x>=N-4 || depth[i-4]===-500 || depth[i+4]===-500
+  inkMap[i]=h<1.7?.18:h<4?.66:rim?.32:.99
  }
  for(let j=0;j<6;j++){
   const y=-7+8.7*j,r=21+.56*(y+18)
@@ -161,27 +163,39 @@ function flask(t){
    prev=p
   }
  }
+ // Seed bubbles inside the submerged silhouette and let them rise vertically.
+ const mouth=project(0,-68,0)
+ const center=project(0,36,0)
  for(let j=0;j<8;j++){
   const phase=(t*.55+j*.317)%1
-  const y=level+37*(1-phase),x=85-32*tilt+sin(j*5.13+2*phase)*18
-  sphere([x,y,119,1],(2+j%4)*sin(phase*PI),.46)
+  const y=level+4+(bottom-level-9)*(1-phase)
+  const x=center[0]+sin(j*5.13+2*phase)*23
+  const r=(2+j%4)*sin(phase*PI),pad=Math.ceil(r)+2
+  const i=Math.floor(y)*N+Math.floor(x)
+  if(y-r<=level+2 || y+pad>=N || x<pad || x+pad>=N)continue
+  if(depth[i]===-500 || depth[i-pad]===-500 || depth[i+pad]===-500 ||
+     depth[i-pad*N]===-500 || depth[i+pad*N]===-500)continue
+  sphere([x,y,119,1],r,.46)
  }
  for(let j=0;j<3;j++){
   const f=(t*.42+j*.333)%1
-  sphere([77*sin(tilt)+84-15*f+8*cos(j*3+t),ty-55-f*29,125,1],5*sin(PI*f))
+  if(mouth[1]<ty-24)sphere([mouth[0]-9*f+8*cos(j*3+t),mouth[1]-22*f,125,1],5*sin(PI*f))
  }
 }
-// Two rigid links reach for a sample. Joint angles follow the wrist target.
+// Terminal atom offsets from each grip point, in the same units as the arm.
+const samples=[
+ {radius:8.45,outer:5.7,sites:[[-15,11.6,0],[15,11.6,0]]}, // water
+ {radius:7.7,outer:7.1,sites:[[-15,5,0],[15,-5,0]]}, // carbon dioxide
+ {radius:8,outer:5.3,sites:[[-10,-10,-10],[10,-10,10],[-10,10,10],[10,10,-10]]} // methane
+]
 function robot(t){
  const ease=(a,b)=>{const s=max(0,min(1,(t-a)/(b-a)));return s*s*(3-2*s)}
  const descend=ease(.04,.78),close=ease(.78,1.06),lift=ease(1.07,1.92),swing=ease(1.34,2.28)
- camera(-.21,-.34+.16*sin(1.25*t),0,.996,-2)
- const bx=-36,by=28,sampleX=39,sampleY=23.5
- const wristX=sampleX-5+5*descend-17*swing,wristY=sampleY-38-27*(1-descend)-36*lift
- let baseAngle=-.13+.16*descend+.29*swing
- function point(x,y,z=0){
-  return project(bx+(x-bx)*cos(baseAngle)-z*sin(baseAngle),y,(x-bx)*sin(baseAngle)+z*cos(baseAngle))
- }
+ camera(-.15,-.26+.12*sin(1.25*t),0,.87,0)
+ const bx=-44,by=26
+ const waterX=35-17*swing,waterY=-4-27*lift
+ const wristX=waterX-5*(1-descend),wristY=waterY-38-23*(1-descend)
+ const point=(x,y,z=0)=>project(x,y,z)
  function quad(a,b,c,d,l,r=l){
   triangle(a,b,c,l,r,r);triangle(a,c,d,l,r,l)
  }
@@ -212,8 +226,8 @@ function robot(t){
   quad(p(.2,-.43*r,d+.35),p(.2,-.07*r,d+.35),p(.83,-.07*s,d+.35),p(.83,-.43*s,d+.35),.89)
  }
  drum(bx,0,false,[[0,65,-1],[26,65,.78],[26,58,.78],[24,56,-.32],[17,56,-.4],[17,53,.59],[21,52,.82],[21,46,.86],[14,38,.52],[11,30,.5],[0,30,-.55]])
- const dx=wristX-bx,dy=wristY-by,l=Math.hypot(dx,dy)
- const dist=(l*l+71**2-65**2)/(2*l),h=sqrt(71**2-dist**2)
+ const dx=wristX-bx,dy=wristY-by,l=max(.001,Math.hypot(dx,dy))
+ const dist=(l*l+71**2-65**2)/(2*l),h=sqrt(max(0,71**2-dist**2))
  const ex=bx+(dist*dx+h*dy)/l,ey=by+(dist*dy-h*dx)/l
  link(bx,by,ex,ey,15,10,9)
  link(ex,ey,wristX,wristY,11,7,7)
@@ -230,20 +244,22 @@ function robot(t){
   link(x,wristY+27,x,wristY+40,2,2,3)
   joint(x,wristY+28,3.3,3.5)
  }
- // The water molecule rests on its hydrogens until the jaws grip the oxygen.
- const pose=baseAngle
- baseAngle=.03
- drum(sampleX,0,false,[[0,58,-.9],[17,58,.75],[17,54,.75],[15,53,-.25],[11,53,-.25],[11,47,.7],[24,47,-.65],[25,46,.8],[25,43,-.09],[0,43,-.09]])
- const held=close>=1
- if(held)baseAngle=pose
- const x=held?wristX:sampleX,y=held?wristY+38:sampleY
- const oxygen=point(x,y)
- for(const sign of [-1,1]){
-  const hydrogen=point(x+sign*17.5,y+13.5)
-  bond(oxygen,hydrogen,2.1,.84)
-  sphere(hydrogen,6,.07)
+ const positions=[[waterX,waterY,0],[12,54,2],[61,45,0]]
+ for(const [id,[x,y,z]] of positions.entries()){
+  const {radius,outer,sites}=samples[id]
+  const point=project(x,y,z)
+  const atoms=sites.map(([dx,dy,dz])=>project(x+dx,y+dy,z+dz))
+  for(const [i,atom] of atoms.entries()){
+   if(id===1){
+    const [dx,dy]=sites[i]
+    for(const offset of [-2,2]){
+     bond(project(x,y+offset,z),project(x+dx,y+dy+offset,z),1.35,.84)
+    }
+   }else bond(point,atom,2.2,.84)
+   sphere(atom,outer,.06)
+  }
+  sphere(point,radius,.1)
  }
- sphere(oxygen,8.15,.14)
 }
 const shapes=[molecule,model,flask,lattice,robot]
 const pool=Array.from({length:16200},()=>[0,0,0])
@@ -344,6 +360,7 @@ function render(index,t){
  }
  let duration=840
  function turn(dir,automatic=false){
+  hover=0
   duration=automatic?2520:840
   index=(index+dir+shapes.length)%shapes.length
   elapsed=0
@@ -397,7 +414,7 @@ function render(index,t){
   sync()
  }
  poster.addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch'||!canRun())return
+  if(e.pointerType==='touch'||e.buttons||!canRun())return
   const box=canvas.getBoundingClientRect()
   pointerX=(e.clientX-box.left)*N/box.width
   pointerY=(e.clientY-box.top)*N/box.height
@@ -408,6 +425,7 @@ function render(index,t){
   if(location.hash!=='#automation')return
   poster.scrollIntoView({block:'center',behavior:'instant'})
   index=shapes.indexOf(robot)
+  pressure=hover=0
   elapsed=0;travel=null;current=render(index,0)
   paintMotion(current)
  })
