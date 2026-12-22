@@ -3,6 +3,126 @@ import Interior from '../layouts/Interior.astro'
 import { contact } from '../site'
 ---
 <Interior route="register">
-  <Fragment slot="intro"><p>Registration is not yet open. Fees and deadlines will be posted here.</p>
-    <p>Questions? Contact the organizers at <a href={'mailto:'+contact}>{contact}</a>.</p></Fragment>
+  <Fragment slot="intro">
+    <p>Choose your attendance days. If you’re presenting, upload a one-page PDF abstract.</p>
+    <p class="abstract-templates">Word templates<br/>
+      <a data-template="talk" href="/register/mlcm-27-talk-abstract.docx" download>Talk abstract</a> · <a data-template="poster" href="/register/mlcm-27-poster-abstract.docx" download>Poster abstract</a>
+    </p>
+    <p>Questions? Contact the organizers at <a href={'mailto:'+contact}>{contact}</a>.</p>
+  </Fragment>
+<link rel="stylesheet" href="/register/form.css" />
+<form
+  id="registration"
+  method="post"
+  enctype="multipart/form-data"
+  action="https://mlcm-intake.mlcm-science.workers.dev/register"
+>
+  <fieldset>
+    <legend>Registration type</legend>
+    <div class="days types">
+      <label
+        ><input type="radio" required name="kind" value="Invited" /> Invited
+        talk</label
+      >
+      <label
+        ><input
+          type="radio"
+          required
+          name="kind"
+          value="Talk"
+          aria-describedby="contributed-note"
+        />
+        Contributed talk</label
+      >
+      <label
+        ><input type="radio" required name="kind" value="Poster" />
+        Poster</label
+      >
+      <label
+        ><input type="radio" required name="kind" value="Attend" /> Attendance
+        only</label
+      >
+    </div>
+    <p id="contributed-note" hidden>
+      The organizers will review your abstract and email you to confirm whether
+      your talk is accepted.
+    </p>
+  </fieldset>
+  <fieldset class="details">
+    <legend>Your details</legend>
+    <label
+      >Full name<input required name="name" maxlength="120" autocomplete="name"
+    /></label>
+    <label
+      >Email address<input
+        required
+        type="email"
+        name="email"
+        maxlength="254"
+        autocomplete="email"
+    /></label>
+    <label
+      >Organization<input
+        required
+        name="affiliation"
+        maxlength="180"
+        autocomplete="organization"
+    /></label>
+  </fieldset>
+  <fieldset>
+    <legend>Which days will you attend?</legend>
+    <div class="days">
+      <label><input type="checkbox" name="day" value="21" /> Mon 21</label>
+      <label><input type="checkbox" name="day" value="22" /> Tue 22</label>
+      <label><input type="checkbox" name="day" value="23" /> Wed 23</label>
+      <label><input type="checkbox" name="day" value="24" /> Thu 24</label>
+    </div>
+  </fieldset>
+  <fieldset id="presenting" hidden>
+    <legend>Presentation</legend>
+    <label
+      >Presentation title<input name="title" maxlength="250" disabled
+    /></label>
+    <label id="star" hidden
+      ><input type="checkbox" name="rising" value="yes" disabled /> Consider my
+      poster for a Rising Star talk</label
+    >
+    <p id="abstract-download" hidden></p>
+    <label
+      >Abstract (PDF, up to 2 MiB)<input
+        type="file"
+        name="pdf"
+        accept=".pdf,application/pdf"
+        disabled
+    /></label>
+    <p id="abstract-publication" hidden>
+      If your talk is accepted, we’ll make your abstract public. To replace it,
+      send an updated PDF to <a href="mailto:org@mlcm.science">org@mlcm.science</a>.
+    </p>
+  </fieldset>
+  <label
+    >Notes for organizers (optional)<textarea
+      name="conflicts"
+      maxlength="1000"
+    ></textarea>
+  </label>
+  <p class="payment-note">
+    <strong>Registration fees will be processed securely through Cvent.</strong> The payment link will be available soon.
+  </p>
+  <p id="registration-purpose">
+    We’ll use your details for registration, abstract review and program planning.
+  </p>
+  <label
+    ><input required type="checkbox" name="consent" value="yes"
+      aria-describedby="registration-purpose" /> I agree</label
+  >
+  <div class="cf-turnstile" data-size="normal" data-appearance="interaction-only" data-action="registration" data-sitekey="0x4AAAAAAG82mn5SVUp-D5qG"></div><script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <button type="submit" disabled>Submit registration</button>
+  <p>
+    To change or cancel your registration, <a href="mailto:org@mlcm.science">contact the organizers</a>.
+  </p>
+</form>
+<p id="notice" role="status" tabindex="-1"></p>
+<script is:inline src="/register/form.js" defer></script>
+
 </Interior>
