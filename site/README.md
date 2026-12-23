@@ -19,6 +19,14 @@ then run `npm run dev` for a local server with live updates.
   The corresponding copyright notices are in `public/fonts/`.
 - The npm override pins the selector parser used by the SVG build tools to 8.1.0.
 
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds `site/` and
+publishes `dist/` to GitHub Pages at mlcm.science. `public/CNAME` carries the custom domain into the build.
+
+`src/art/mark.svg` is the only drawing of the mark. `src/pages/favicon.svg.ts`
+writes `favicon.svg` from it at build time.
+
 ## Static builds
 
 Run `npm run build` for a site at the domain root and `npm run preview` to inspect it.
